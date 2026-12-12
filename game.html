@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Connect Plus 1 – English Game</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#f0f9ff;--card:#fff;--primary:#2196f3;--accent:#ff9800;
+    --green:#4caf50;--red:#f44336;--purple:#9c27b0;--pink:#e91e63;
+    --shadow:0 4px 16px rgba(0,0,0,.12);--radius:18px;
+  }
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);min-height:100vh;overflow-x:hidden}
+
+  /* ===== HOME SCREEN ===== */
+  #home{display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;min-height:100vh}
+  .game-title{font-size:2.2rem;font-weight:800;color:var(--primary);margin:16px 0 4px;text-align:center;line-height:1.2}
+  .game-subtitle{font-size:1rem;color:#666;margin-bottom:28px}
+  .duck{font-size:5rem;animation:waddle 2s ease-in-out infinite}
+  @keyframes waddle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  .unit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;max-width:400px}
+  .unit-card{background:var(--card);border-radius:var(--radius);padding:18px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;border:3px solid transparent}
+  .unit-card:active{transform:scale(.96)}
+  .unit-card.u1{border-color:#e91e63}.unit-card.u2{border-color:#9c27b0}.unit-card.u3{border-color:#2196f3}
+  .unit-card.u4{border-color:#4caf50}.unit-card.u5{border-color:#ff9800}.unit-card.u6{border-color:#00bcd4}
+  .unit-card.review{border-color:#f44336;background:#fff9f9;grid-column:1/-1}
+  .unit-emoji{font-size:2.4rem;margin-bottom:6px}
+  .unit-name{font-size:.85rem;font-weight:700;color:#333}
+  .unit-topic{font-size:.75rem;color:#888;margin-top:2px}
+  .stars-row{margin:18px 0 6px;font-size:.9rem;color:#666}
+
+  /* ===== GAME SCREEN ===== */
+  #game{display:none;flex-direction:column;align-items:center;min-height:100vh;padding:12px 16px 32px}
+  .top-bar{display:flex;align-items:center;width:100%;max-width:420px;margin-bottom:14px;gap:10px}
+  .back-btn{background:none;border:none;font-size:1.6rem;cursor:pointer;padding:4px 8px;border-radius:10px;transition:background .15s}
+  .back-btn:active{background:#e0e0e0}
+  .unit-title{flex:1;font-size:1.1rem;font-weight:700;color:#333;text-align:center}
+  .score-badge{background:var(--primary);color:#fff;border-radius:20px;padding:4px 14px;font-weight:700;font-size:.9rem}
+  .progress-bar{width:100%;max-width:420px;height:8px;background:#ddd;border-radius:4px;margin-bottom:18px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px;transition:width .4s}
+
+  .question-box{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 18px;width:100%;max-width:420px;text-align:center;margin-bottom:18px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .q-emoji{font-size:4.5rem;margin-bottom:8px;line-height:1}
+  .q-text{font-size:1.1rem;color:#333;line-height:1.5;font-weight:600}
+  .q-sub{font-size:.85rem;color:#888;margin-top:4px}
+  .speak-btn{background:#e3f2fd;border:none;border-radius:12px;padding:6px 16px;font-size:.85rem;cursor:pointer;margin-top:10px;color:var(--primary);font-weight:600}
+
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px}
+  .option-btn{background:var(--card);border:2.5px solid #e0e0e0;border-radius:var(--radius);padding:16px 10px;font-size:.95rem;font-weight:600;color:#333;cursor:pointer;transition:all .18s;text-align:center;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+  .option-btn .opt-emoji{font-size:2rem;line-height:1}
+  .option-btn:active{transform:scale(.96)}
+  .option-btn.correct{background:#e8f5e9;border-color:var(--green);color:var(--green)}
+  .option-btn.wrong{background:#ffebee;border-color:var(--red);color:var(--red)}
+  .option-btn.glow{animation:glow 0.6s ease-in-out 2;border-color:var(--green)}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(76,175,80,0)}50%{box-shadow:0 0 16px rgba(76,175,80,.7)}}
+  .option-btn:disabled{cursor:default}
+
+  .feedback{font-size:1.3rem;font-weight:800;min-height:36px;text-align:center;margin-top:6px}
+  .feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+
+  /* ===== END SCREEN ===== */
+  #end{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:30px 20px;text-align:center}
+  .end-stars{font-size:3rem;margin-bottom:12px}
+  .end-title{font-size:2rem;font-weight:800;color:var(--primary);margin-bottom:8px}
+  .end-score{font-size:1.1rem;color:#555;margin-bottom:28px}
+  .play-again-btn{background:var(--primary);color:#fff;border:none;border-radius:var(--radius);padding:16px 40px;font-size:1.1rem;font-weight:700;cursor:pointer;box-shadow:var(--shadow);margin-bottom:14px}
+  .home-btn{background:#e0e0e0;color:#333;border:none;border-radius:var(--radius);padding:14px 36px;font-size:1rem;font-weight:600;cursor:pointer}
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:fall linear forwards;pointer-events:none;z-index:999}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+  /* ===== PHONICS special ===== */
+  .phonics-word{font-size:2rem;font-weight:800;letter-spacing:2px;margin:8px 0}
+  .phonics-highlight{color:var(--accent)}
+
+  @media(max-width:380px){
+    .unit-grid{grid-template-columns:1fr 1fr}
+    .game-title{font-size:1.8rem}
+    .q-emoji{font-size:3.5rem}
+    .option-btn{padding:12px 8px;font-size:.88rem}
+    .option-btn .opt-emoji{font-size:1.6rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home">
+  <div class="duck">🦆</div>
+  <div class="game-title">Connect Plus 1</div>
+  <div class="game-subtitle">English Learning Game – Term 1</div>
+  <div class="stars-row">⭐ Choose a unit to play!</div>
+  <div class="unit-grid">
+    <div class="unit-card u1" onclick="startUnit(0)">
+      <div class="unit-emoji">👦</div>
+      <div class="unit-name">Unit 1</div>
+      <div class="unit-topic">Describing People</div>
+    </div>
+    <div class="unit-card u2" onclick="startUnit(1)">
+      <div class="unit-emoji">👨‍👩‍👧‍👦</div>
+      <div class="unit-name">Unit 2</div>
+      <div class="unit-topic">My Family</div>
+    </div>
+    <div class="unit-card u3" onclick="startUnit(2)">
+      <div class="unit-emoji">🎒</div>
+      <div class="unit-name">Unit 3</div>
+      <div class="unit-topic">At School</div>
+    </div>
+    <div class="unit-card u4" onclick="startUnit(3)">
+      <div class="unit-emoji">🐮</div>
+      <div class="unit-name">Unit 4</div>
+      <div class="unit-topic">Animals</div>
+    </div>
+    <div class="unit-card u5" onclick="startUnit(4)">
+      <div class="unit-emoji">✈️</div>
+      <div class="unit-name">Unit 5</div>
+      <div class="unit-topic">Transport</div>
+    </div>
+    <div class="unit-card u6" onclick="startUnit(5)">
+      <div class="unit-emoji">🏖️</div>
+      <div class="unit-name">Unit 6</div>
+      <div class="unit-topic">Places</div>
+    </div>
+    <div class="unit-card review" onclick="startUnit(6)">
+      <div class="unit-emoji">🌟</div>
+      <div class="unit-name">BIG REVIEW – All Units!</div>
+      <div class="unit-topic">Mix of everything</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goHome()">🏠</button>
+    <div class="unit-title" id="gTitle"></div>
+    <div class="score-badge" id="gScore">0</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="gProgress" style="width:0%"></div></div>
+  <div class="question-box" id="qBox">
+    <div class="q-emoji" id="qEmoji"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-sub" id="qSub"></div>
+    <button class="speak-btn" id="speakBtn" onclick="speakQuestion()" style="display:none">🔊 Say it again</button>
+  </div>
+  <div class="options-grid" id="optGrid"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<!-- END -->
+<div id="end">
+  <div class="end-stars" id="endStars"></div>
+  <div class="end-title" id="endTitle"></div>
+  <div class="end-score" id="endScore"></div>
+  <button class="play-again-btn" onclick="playAgain()">▶ Play Again</button>
+  <button class="home-btn" onclick="goHome()">🏠 Home</button>
+</div>
+
+<script>
+// ===================== DATA =====================
+const UNITS = [
+  {
+    name:"Unit 1 – People",
+    color:"#e91e63",
+    questions:[
+      {type:"vocab",text:"Who has RED hair?",emoji:"🔴",answer:"red hair",opts:[{e:"👦",l:"red hair"},{e:"👧",l:"blond hair"},{e:"🧒",l:"brown hair"},{e:"👩",l:"curly hair"}],speak:"Who has red hair?"},
+      {type:"vocab",text:"Who has BLUE eyes?",emoji:"👁️",answer:"blue eyes",opts:[{e:"👁️‍🗨️",l:"brown eyes"},{e:"💙",l:"blue eyes"},{e:"💚",l:"green eyes"},{e:"😎",l:"glasses"}],speak:"Who has blue eyes?"},
+      {type:"vocab",text:"What is this?",emoji:"👓",answer:"glasses",opts:[{e:"👓",l:"glasses"},{e:"👦",l:"red hair"},{e:"👩",l:"straight hair"},{e:"🌀",l:"curly hair"}],speak:"What is this?"},
+      {type:"grammar",text:"She ___ curly hair.",emoji:"👩‍🦱",answer:"has",opts:[{e:"✅",l:"has"},{e:"❌",l:"have"},{e:"❌",l:"is"},{e:"❌",l:"are"}],speak:"She blank curly hair."},
+      {type:"grammar",text:"I ___ blue eyes.",emoji:"👁️",answer:"have",opts:[{e:"✅",l:"have"},{e:"❌",l:"has"},{e:"❌",l:"is"},{e:"❌",l:"are"}],speak:"I blank blue eyes."},
+      {type:"phonics",text:"Which word starts with  Pp /p/?",emoji:"🔤",answer:"pen",opts:[{e:"✏️",l:"pen"},{e:"🚌",l:"bus"},{e:"👜",l:"bag"},{e:"🚢",l:"ship"}],speak:"Which word starts with the P sound?"},
+      {type:"phonics",text:"Which word starts with  Bb /b/?",emoji:"🔤",answer:"bag",opts:[{e:"✏️",l:"pen"},{e:"🍳",l:"pan"},{e:"👜",l:"bag"},{e:"🚢",l:"ship"}],speak:"Which word starts with the B sound?"},
+      {type:"grammar",text:"What's your name? → ___",emoji:"❓",answer:"I'm Mona.",opts:[{e:"✅",l:"I'm Mona."},{e:"❌",l:"She's Mona."},{e:"❌",l:"My is Mona."},{e:"❌",l:"Name Mona."}],speak:"What is your name?"},
+    ]
+  },
+  {
+    name:"Unit 2 – Family",
+    color:"#9c27b0",
+    questions:[
+      {type:"vocab",text:"Tap the picture of GRANDMA",emoji:"👵",answer:"grandma",opts:[{e:"👵",l:"grandma"},{e:"👴",l:"grandpa"},{e:"👩",l:"mom"},{e:"👨",l:"dad"}],speak:"Tap the picture of grandma."},
+      {type:"vocab",text:"Who is this?",emoji:"👦",answer:"brother",opts:[{e:"👧",l:"sister"},{e:"👦",l:"brother"},{e:"👨‍👩‍👦‍👦",l:"cousins"},{e:"👴",l:"grandpa"}],speak:"Who is this?"},
+      {type:"vocab",text:"Tap the word for UNCLE",emoji:"👨",answer:"uncle",opts:[{e:"👩",l:"aunt"},{e:"👨",l:"uncle"},{e:"👦",l:"brother"},{e:"👵",l:"grandma"}],speak:"Tap the word for uncle."},
+      {type:"grammar",text:"Who's this? → This is my ___",emoji:"👩",answer:"mom",opts:[{e:"👩",l:"mom"},{e:"👦",l:"brother"},{e:"🏠",l:"house"},{e:"🐶",l:"dog"}],speak:"Who is this? This is my blank."},
+      {type:"grammar",text:"These are my cousins. → How many?",emoji:"👨‍👩‍👦‍👦",answer:"more than one",opts:[{e:"1️⃣",l:"just one"},{e:"👥",l:"more than one"},{e:"❓",l:"I don't know"},{e:"0️⃣",l:"zero"}],speak:"These are my cousins. How many cousins?"},
+      {type:"grammar",text:"Do you have a sister? → ___",emoji:"❓",answer:"Yes, I do.",opts:[{e:"✅",l:"Yes, I do."},{e:"✅",l:"Yes, I have."},{e:"❌",l:"Yes, I am."},{e:"❌",l:"Yes, she do."}],speak:"Do you have a sister?"},
+      {type:"phonics",text:"Which word has the SH sound?",emoji:"🔊",answer:"ship",opts:[{e:"🚢",l:"ship"},{e:"✏️",l:"pen"},{e:"🍳",l:"pan"},{e:"👜",l:"bag"}],speak:"Which word has the SH sound?"},
+      {type:"phonics",text:"Which word has the CH sound?",emoji:"🔊",answer:"chair",opts:[{e:"🚂",l:"train"},{e:"🚢",l:"ship"},{e:"🪑",l:"chair"},{e:"🐂",l:"cow"}],speak:"Which word has the CH sound?"},
+    ]
+  },
+  {
+    name:"Unit 3 – At School",
+    color:"#2196f3",
+    questions:[
+      {type:"vocab",text:"What is this?",emoji:"✏️",answer:"pencil",opts:[{e:"✏️",l:"pencil"},{e:"📏",l:"sharpener"},{e:"🪑",l:"chair"},{e:"📋",l:"whiteboard"}],speak:"What is this?"},
+      {type:"vocab",text:"Tap the SHARPENER",emoji:"📏",answer:"sharpener",opts:[{e:"✏️",l:"pencil"},{e:"📏",l:"sharpener"},{e:"🏪",l:"bakery"},{e:"🛒",l:"market"}],speak:"Tap the sharpener."},
+      {type:"vocab",text:"Where do you buy meat?",emoji:"🥩",answer:"butcher's",opts:[{e:"🏪",l:"bakery"},{e:"🛒",l:"market"},{e:"🥩",l:"butcher's"},{e:"🌳",l:"park"}],speak:"Where do you buy meat?"},
+      {type:"grammar",text:"What's this? → It's ___ pencil.",emoji:"✏️",answer:"a",opts:[{e:"✅",l:"a"},{e:"❌",l:"an"},{e:"❌",l:"the"},{e:"❌",l:"is"}],speak:"What is this? It is blank pencil."},
+      {type:"grammar",text:"What's this? → It's ___ eraser.",emoji:"🧹",answer:"an",opts:[{e:"❌",l:"a"},{e:"✅",l:"an"},{e:"❌",l:"the"},{e:"❌",l:"is"}],speak:"What is this? It is blank eraser."},
+      {type:"grammar",text:"Finish the classroom rule: Don't eat ___ the classroom.",emoji:"🚫",answer:"in",opts:[{e:"✅",l:"in"},{e:"❌",l:"at"},{e:"❌",l:"on"},{e:"❌",l:"to"}],speak:"Don't eat blank the classroom."},
+      {type:"phonics",text:"Which word has the OW/OA sound?",emoji:"🔊",answer:"coat",opts:[{e:"🧥",l:"coat"},{e:"✏️",l:"pen"},{e:"🪑",l:"chair"},{e:"🌊",l:"ship"}],speak:"Which word has the OA sound?"},
+      {type:"phonics",text:"Which word has the O-E sound?",emoji:"🔊",answer:"nose",opts:[{e:"👃",l:"nose"},{e:"🌊",l:"wave"},{e:"🚌",l:"bus"},{e:"🧥",l:"coat"}],speak:"Which word has the O-E sound?"},
+    ]
+  },
+  {
+    name:"Unit 4 – Animals",
+    color:"#4caf50",
+    questions:[
+      {type:"vocab",text:"Tap the COW",emoji:"🐄",answer:"cow",opts:[{e:"🐓",l:"chicken"},{e:"🐄",l:"cow"},{e:"🐐",l:"goat"},{e:"🐑",l:"sheep"}],speak:"Tap the cow."},
+      {type:"vocab",text:"Which animal has WINGS?",emoji:"🐦",answer:"chicken",opts:[{e:"🐓",l:"chicken"},{e:"🐄",l:"cow"},{e:"🐑",l:"sheep"},{e:"🐴",l:"horse"}],speak:"Which animal has wings?"},
+      {type:"vocab",text:"What gives us wool?",emoji:"🧶",answer:"sheep",opts:[{e:"🐓",l:"chicken"},{e:"🐐",l:"goat"},{e:"🐑",l:"sheep"},{e:"🐴",l:"horse"}],speak:"What animal gives us wool?"},
+      {type:"grammar",text:"It ___ a small duck.",emoji:"🦆",answer:"is",opts:[{e:"✅",l:"is"},{e:"❌",l:"are"},{e:"❌",l:"have"},{e:"❌",l:"has"}],speak:"It blank a small duck."},
+      {type:"grammar",text:"They ___ big horses.",emoji:"🐴",answer:"are",opts:[{e:"❌",l:"is"},{e:"✅",l:"are"},{e:"❌",l:"have"},{e:"❌",l:"has"}],speak:"They blank big horses."},
+      {type:"grammar",text:"The fish ___s in the water.",emoji:"🐟",answer:"swim",opts:[{e:"🏊",l:"swim"},{e:"🏃",l:"run"},{e:"✈️",l:"fly"},{e:"🧗",l:"climb"}],speak:"The fish swims in the water. What does it do?"},
+      {type:"phonics",text:"Which word has the AI sound?",emoji:"🔊",answer:"rain",opts:[{e:"🌧️",l:"rain"},{e:"🐑",l:"sheep"},{e:"🧥",l:"coat"},{e:"✏️",l:"pen"}],speak:"Which word has the AI sound?"},
+      {type:"phonics",text:"Which word has the AY sound?",emoji:"🔊",answer:"play",opts:[{e:"⛽",l:"hay"},{e:"⚽",l:"play"},{e:"🎂",l:"cake"},{e:"🌧️",l:"rain"}],speak:"Which word has the AY sound?"},
+    ]
+  },
+  {
+    name:"Unit 5 – Transport",
+    color:"#ff9800",
+    questions:[
+      {type:"vocab",text:"Tap the AIRPLANE",emoji:"✈️",answer:"airplane",opts:[{e:"🚛",l:"truck"},{e:"✈️",l:"airplane"},{e:"🏍️",l:"motorbike"},{e:"🚐",l:"van"}],speak:"Tap the airplane."},
+      {type:"vocab",text:"What is this?",emoji:"🚂",answer:"train",opts:[{e:"🚂",l:"train"},{e:"🚲",l:"bicycle"},{e:"🚐",l:"van"},{e:"🛵",l:"motorbike"}],speak:"What is this?"},
+      {type:"vocab",text:"What keeps you safe on a bicycle?",emoji:"⛑️",answer:"cycle helmet",opts:[{e:"🪖",l:"cycle helmet"},{e:"💺",l:"seat belt"},{e:"🚦",l:"traffic lights"},{e:"🚀",l:"rocket"}],speak:"What keeps you safe on a bicycle?"},
+      {type:"grammar",text:"What can you see? → I can see ___ airplane.",emoji:"✈️",answer:"an",opts:[{e:"✅",l:"an"},{e:"❌",l:"a"},{e:"❌",l:"the"},{e:"❌",l:"is"}],speak:"I can see blank airplane."},
+      {type:"grammar",text:"The cat is ___ the box. (inside)",emoji:"📦",answer:"in front of",opts:[{e:"🐱",l:"in front of"},{e:"🐱",l:"behind"},{e:"🐱",l:"between"},{e:"🐱",l:"next to"}],speak:"Where is the cat? In front of, behind, between, or next to the box?"},
+      {type:"grammar",text:"Can you see a truck? → Yes, I ___.",emoji:"🚛",answer:"can",opts:[{e:"✅",l:"can"},{e:"❌",l:"can't"},{e:"❌",l:"am"},{e:"❌",l:"have"}],speak:"Can you see a truck? Yes, I blank."},
+      {type:"phonics",text:"Which word has the TH sound?",emoji:"🔊",answer:"three",opts:[{e:"3️⃣",l:"three"},{e:"🌧️",l:"rain"},{e:"🦆",l:"duck"},{e:"🚂",l:"train"}],speak:"Which word has the TH sound?"},
+      {type:"phonics",text:"Which word starts with ST?",emoji:"🔊",answer:"stop",opts:[{e:"🛑",l:"stop"},{e:"🌧️",l:"rain"},{e:"🐴",l:"horse"},{e:"🧥",l:"coat"}],speak:"Which word starts with ST?"},
+    ]
+  },
+  {
+    name:"Unit 6 – Places",
+    color:"#00bcd4",
+    questions:[
+      {type:"vocab",text:"Tap the BEACH",emoji:"🏖️",answer:"beach",opts:[{e:"🌲",l:"forest"},{e:"🏛️",l:"museum"},{e:"🏨",l:"hotel"},{e:"🏖️",l:"beach"}],speak:"Tap the beach."},
+      {type:"vocab",text:"Where do you see dinosaurs?",emoji:"🦕",answer:"museum",opts:[{e:"🌲",l:"forest"},{e:"🏛️",l:"museum"},{e:"🏖️",l:"beach"},{e:"🌊",l:"river"}],speak:"Where do you see dinosaurs?"},
+      {type:"vocab",text:"What are these?",emoji:"🔺",answer:"pyramids",opts:[{e:"🏔️",l:"mountains"},{e:"🔺",l:"pyramids"},{e:"🌊",l:"river"},{e:"🌴",l:"forest"}],speak:"What are these?"},
+      {type:"grammar",text:"There ___ a river.",emoji:"🌊",answer:"is",opts:[{e:"✅",l:"is"},{e:"❌",l:"are"},{e:"❌",l:"am"},{e:"❌",l:"be"}],speak:"There blank a river."},
+      {type:"grammar",text:"There ___ trees in the park.",emoji:"🌳",answer:"are",opts:[{e:"❌",l:"is"},{e:"✅",l:"are"},{e:"❌",l:"am"},{e:"❌",l:"be"}],speak:"There blank trees in the park."},
+      {type:"grammar",text:"The hotel is small. → It's ___.",emoji:"🏨",answer:"small",opts:[{e:"🏨",l:"small"},{e:"🏯",l:"big"},{e:"🌊",l:"cold"},{e:"☕",l:"hot"}],speak:"The hotel is small. It is blank."},
+      {type:"phonics",text:"Which word has the EA sound?",emoji:"🔊",answer:"sea",opts:[{e:"🌊",l:"sea"},{e:"🧥",l:"coat"},{e:"🌧️",l:"rain"},{e:"🛑",l:"stop"}],speak:"Which word has the EA sound?"},
+      {type:"phonics",text:"Which word has the EE sound?",emoji:"🔊",answer:"sheep",opts:[{e:"🐑",l:"sheep"},{e:"🌴",l:"tree"},{e:"🌿",l:"green"},{e:"🌊",l:"sea"}],speak:"Which word has the EE sound? Sheep, tree, or green?"},
+    ]
+  }
+];
+
+// Big Review – mix from all units
+function buildReview(){
+  const all=[];
+  UNITS.forEach(u=>{
+    const pick=[...u.questions].sort(()=>Math.random()-.5).slice(0,2);
+    all.push(...pick);
+  });
+  return {name:"🌟 Big Review – All Units!",color:"#f44336",questions:all.sort(()=>Math.random()-.5)};
+}
+
+// ===================== STATE =====================
+let curUnit=null, curQIdx=0, score=0, wrong=0, questions=[], lastSpeak="";
+
+// ===================== SPEECH =====================
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices();}
+speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+
+function pickVoice(){
+  // prefer English female
+  let v=voices.find(v=>/en[-_]US/i.test(v.lang)&&/female|zira|samantha|google us|google uk/i.test(v.name));
+  if(!v) v=voices.find(v=>/en/i.test(v.lang));
+  return v||null;
+}
+
+function speak(text){
+  if(!text) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=pickVoice();
+  if(v) u.voice=v;
+  u.lang="en-US";
+  u.rate=0.88;
+  u.pitch=1.1;
+  speechSynthesis.speak(u);
+  lastSpeak=text;
+}
+
+function speakQuestion(){speak(lastSpeak);}
+
+// ===================== NAV =====================
+function goHome(){
+  document.getElementById('home').style.display='flex';
+  document.getElementById('game').style.display='none';
+  document.getElementById('end').style.display='none';
+  speechSynthesis.cancel();
+}
+
+function startUnit(idx){
+  curUnit = idx===6 ? buildReview() : UNITS[idx];
+  questions=[...curUnit.questions].sort(()=>Math.random()-.5).slice(0,8);
+  curQIdx=0; score=0; wrong=0;
+  document.getElementById('home').style.display='none';
+  document.getElementById('end').style.display='none';
+  document.getElementById('game').style.display='flex';
+  document.getElementById('gTitle').textContent=curUnit.name;
+  loadQuestion();
+}
+
+function playAgain(){startUnit(UNITS.indexOf(curUnit)===-1?6:UNITS.indexOf(curUnit));}
+
+// ===================== QUESTION =====================
+function loadQuestion(){
+  if(curQIdx>=questions.length){showEnd();return;}
+  const q=questions[curQIdx];
+  const pct=Math.round((curQIdx/questions.length)*100);
+  document.getElementById('gProgress').style.width=pct+'%';
+  document.getElementById('gScore').textContent='⭐ '+score;
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='feedback';
+
+  document.getElementById('qEmoji').textContent=q.emoji||'';
+  document.getElementById('qText').textContent=q.text;
+  document.getElementById('qSub').textContent=q.type==='phonics'?'🔤 Phonics':'';
+  document.getElementById('speakBtn').style.display='inline-block';
+
+  // shuffle options
+  const opts=[...q.opts].sort(()=>Math.random()-.5);
+  const grid=document.getElementById('optGrid');
+  grid.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="opt-emoji">${opt.e}</span><span>${opt.l}</span>`;
+    btn.onclick=()=>checkAnswer(opt.l,q,btn);
+    grid.appendChild(btn);
+  });
+
+  // speak after tiny delay
+  setTimeout(()=>speak(q.speak||q.text),400);
+  lastSpeak=q.speak||q.text;
+  wrong=0;
+}
+
+function checkAnswer(chosen, q, btn){
+  const allBtns=document.querySelectorAll('.option-btn');
+  if(chosen===q.answer){
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('feedback').textContent='🎉 Great job!';
+    document.getElementById('feedback').className='feedback good';
+    speak('Great job!');
+    allBtns.forEach(b=>b.disabled=true);
+    setTimeout(()=>{curQIdx++;loadQuestion();},1100);
+  } else {
+    btn.classList.add('wrong');
+    btn.disabled=true;
+    wrong++;
+    document.getElementById('feedback').textContent='Try again! 💪';
+    document.getElementById('feedback').className='feedback bad';
+    speak('Try again!');
+    if(wrong>=2){
+      // glow the correct button
+      allBtns.forEach(b=>{
+        if(b.textContent.includes(q.answer)) b.classList.add('glow');
+      });
+    }
+  }
+}
+
+// ===================== END =====================
+function showEnd(){
+  document.getElementById('game').style.display='none';
+  document.getElementById('end').style.display='flex';
+  const total=questions.length;
+  const pct=Math.round((score/total)*100);
+  let stars='⭐';
+  if(pct>=80) stars='⭐⭐⭐';
+  else if(pct>=50) stars='⭐⭐';
+  document.getElementById('endStars').textContent=stars;
+  let msg='Keep practising! 💪';
+  if(pct>=80) msg='Amazing! You\'re a star! 🌟';
+  else if(pct>=50) msg='Good job! Try again! 😊';
+  document.getElementById('endTitle').textContent=msg;
+  document.getElementById('endScore').textContent=`You got ${score} out of ${total} correct!`;
+  speak(msg);
+  if(pct>=50) confetti();
+}
+
+// ===================== CONFETTI =====================
+function confetti(){
+  const colors=['#f44336','#e91e63','#9c27b0','#2196f3','#4caf50','#ff9800','#ffeb3b'];
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${8+Math.random()*8}px;height:${8+Math.random()*8}px;animation-duration:${1.5+Math.random()*2}s;border-radius:${Math.random()>0.5?'50%':'2px'}`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),4000);
+    },i*60);
+  }
+}
+
+// service worker registration (activates in built app)
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
